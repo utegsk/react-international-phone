@@ -1,3 +1,5 @@
+> **This is utegsk's fork**, published to GitHub Packages as `@utegsk/react-international-phone` until upstream releases its fix: [`useTimer` no longer reads the clock during render](https://github.com/ybrusentsov/react-international-phone/pull/280). The package is [react-international-phone](https://github.com/ybrusentsov/react-international-phone) by Yurii Brusentsov, MIT licensed; versions are upstream's with a `-utegsk.N` suffix. Use upstream once the fix is released there.
+
 # react-international-phone
 
 🤙 International phone input component for React

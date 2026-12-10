@@ -1,0 +1,52 @@
+name: Publish @utegsk/react-international-phone
+
+# Publishes this fork to GitHub Packages when a tag like v4.8.0-utegsk.1 is pushed.
+# The package is upstream's, renamed into the @utegsk scope, with the fixes on this branch on top.
+on:
+  push:
+    tags:
+      - 'v*-utegsk.*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@utegsk'
+
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter react-international-phone
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      # The name and the version come from the tag; renamed only now, so the workspace (docs, examples) still
+      # resolves the package by its upstream name.
+      - name: Name and version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-utegsk\.[0-9]+$ ]] || { echo "unexpected tag $GITHUB_REF_NAME" >&2; exit 1; }
+          npm pkg set name=@utegsk/react-international-phone version="$version" \
+            repository.url=git+https://github.com/utegsk/react-international-phone.git \
+            publishConfig.registry=https://npm.pkg.github.com
+
+      - name: Publish
+        run: npm publish --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
